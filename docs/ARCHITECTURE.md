@@ -31,8 +31,8 @@ flowchart TB
     M --> CL["Linear classifier<br/>4 logits"]
     M --> PR["PAFA projection head<br/>(training only)"]
     CL --> L1["Classification loss<br/>CE, or soft-target CE when distilling"]
-    PR --> L2["PCSL loss, weight 5<br/>patient cohesion / separation"]
-    PR --> L3["GPAL loss, weight 0.005<br/>global patient alignment"]
+    PR --> L2["PCSL loss, weight 50<br/>patient cohesion / separation"]
+    PR --> L3["GPAL loss, weight 0.0005<br/>global patient alignment"]
 ```
 
 At inference only the encoder and the linear classifier run. PAFA losses use patient identity and exist only at training time.

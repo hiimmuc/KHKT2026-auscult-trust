@@ -55,6 +55,7 @@ def build_parser():
     p.add_argument('--swa_start', type=int, default=0)
     p.add_argument('--swa_interval', type=int, default=1)
     p.add_argument("--print_freq", type=int, default=10)
+    p.add_argument("--progress", type=int, default=0, help="1: one tqdm bar per epoch (loss, accuracy) instead of a log line every --print_freq batches; for notebooks and terminals")
 
     # epoch selection
     p.add_argument(

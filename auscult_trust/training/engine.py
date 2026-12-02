@@ -6,6 +6,7 @@ from copy import deepcopy
 
 import numpy as np
 import torch
+from tqdm.auto import tqdm
 
 from .augment import freq_mixstyle
 from .methods import get_method
@@ -24,7 +25,8 @@ def train_epoch(loader, model, classifier, projector, criterion, optimizer, epoc
     cons_loss, cons_agree = AverageMeter(), AverageMeter()
     cons_w = args.consistency_weight * min(1.0, epoch / max(args.consistency_ramp, 1))
     end = time.time()
-    for idx, values in enumerate(loader):
+    bar = tqdm(loader, desc=f"epoch {epoch}", unit="batch", leave=False, dynamic_ncols=True) if getattr(args, "progress", 0) else loader
+    for idx, values in enumerate(bar):
         images, labels, devices, patients, quality, *extra = values
         if (
             args.ma_update
@@ -67,7 +69,9 @@ def train_epoch(loader, model, classifier, projector, criterion, optimizer, epoc
                 update_moving_average(args.ma_beta, classifier, ma_state[1])
                 update_moving_average(args.ma_beta, projector, ma_state[2])
 
-        if (idx + 1) % args.print_freq == 0:
+        if getattr(args, "progress", 0):
+            bar.set_postfix(loss=f"{losses.avg:.3f}", acc=f"{top1.avg:.2f}")
+        elif (idx + 1) % args.print_freq == 0:
             print(
                 "Train: [{0}][{1}/{2}]\tBT {bt.val:.3f} ({bt.avg:.3f})\tloss {l.val:.3f} ({l.avg:.3f})\tAcc@1 {a.val:.3f} ({a.avg:.3f})".format(
                     epoch, idx + 1, len(loader), bt=batch_time, l=losses, a=top1
@@ -92,7 +96,7 @@ def evaluate(loader, model, classifier, args):
     model.eval(), classifier.eval()
     method = get_method(args.method)
     preds, probs, ys, devs = [], [], [], []
-    for images, labels, devices, *_ in loader:
+    for images, labels, devices, *_ in (tqdm(loader, desc="evaluate", unit="batch", leave=False, dynamic_ncols=True) if getattr(args, "progress", 0) else loader):
         with torch.cuda.amp.autocast():
             output = classifier(model(images.to(DEVICE, non_blocking=True)))
         p = method.probabilities(output)

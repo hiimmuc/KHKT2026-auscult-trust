@@ -10,7 +10,6 @@
 processes: a fresh id never touches earlier runs.
 """
 
-import json
 import os
 import subprocess
 import sys
@@ -119,38 +118,3 @@ def write_meta(exp, cfg):
                 "config": cfg,
             },
     )
-
-
-def log_run(exp, cell, seed, cfg, metrics, data_hash=None):
-    """Write one seed record to `outputs/<exp>/<run_id>/<cell>/seed<seed>.json`.
-
-    Args:
-        exp: Experiment name.
-        cell: Variant within the experiment.
-        seed: Random seed.
-        cfg: Config dict used for the run.
-        metrics: JSON-serialisable dict of results. Negative results are logged too.
-        data_hash: Hash of the split file used.
-
-    Returns:
-        Path of the written file.
-    """
-    write_meta(exp, cfg)
-    out = run_dir(exp) / cell
-    out.mkdir(exist_ok=True)
-    path = out / f"seed{seed}.json"
-    path.write_text(
-        json.dumps(
-            {
-                "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                "cell": cell,
-                "seed": seed,
-                "data_hash": data_hash,
-                "config": cfg,
-                "metrics": metrics,
-            },
-            indent=1,
-            default=float,
-        )
-    )
-    return path

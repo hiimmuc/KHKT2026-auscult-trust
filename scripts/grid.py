@@ -93,7 +93,7 @@ def smoke_data():
                        ("ast+ft+ce", ["--test_fold", "0"])):
         args = parse(cs[name], "--selection", "fixed", "--report_epochs", "1", "--num_workers", "0", *more)
         loaders = build_loaders(args)
-        tr, te, train_ds, test_ds = loaders.train, loaders.test, loaders.train_dataset, loaders.test_dataset
+        tr, train_ds, test_ds = loaders.train, loaders.train_dataset, loaders.test_dataset
         images, labels, devices, patients, quality = next(iter(tr))
         print(name, *more, "train/test cycles", len(train_ds), len(test_ds), "image", tuple(images.shape),
               "quality mean {:.3f}".format(float(train_ds.quality.mean())), flush=True)

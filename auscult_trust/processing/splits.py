@@ -4,9 +4,6 @@ Group key is always the patient id. For KAUH the loader must give all three filt
 renderings of one patient the same patient id, so they land in the same split.
 """
 
-import hashlib
-import json
-from pathlib import Path
 
 import numpy as np
 from auscult_trust.paths import DATA
@@ -59,48 +56,6 @@ def assert_disjoint(split):
         for p in ids:
             assert p not in seen, f"patient {p} in both {seen[p]} and {name}"
             seen[p] = name
-
-
-def save_split(split, path):
-    """Write a split file with a content hash. Refuses to overwrite.
-
-    Args:
-        split: Dict name -> list of patient ids.
-        path: Output json path.
-
-    Returns:
-        The sha256 hash stored in the file.
-    """
-    assert_disjoint(split)
-    path = Path(path)
-    if path.exists():
-        raise FileExistsError(f"{path} exists. Split files are versioned, write a new name.")
-    h = hashlib.sha256(json.dumps(split, sort_keys=True).encode()).hexdigest()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"hash": h, "split": split}, indent=1))
-    return h
-
-
-def load_split(path):
-    """Read a split file and verify its hash.
-
-    Args:
-        path: Json path written by `save_split`.
-
-    Returns:
-        Tuple (split dict, hash).
-    """
-    d = json.loads(Path(path).read_text())
-    h = hashlib.sha256(json.dumps(d["split"], sort_keys=True).encode()).hexdigest()
-    assert h == d["hash"], f"{path} was modified"
-    return d["split"], h
-
-
-def patient_device_crosstab(df):
-    """Patients x devices cycle counts. A patient with two non-zero columns breaks device-held-out disjointness (gate G0)."""
-    return df.pivot_table(
-        index="patient", columns="device", values="stem", aggfunc="size", fill_value=0
-    )
 
 
 def device_holdout_official(df, device):

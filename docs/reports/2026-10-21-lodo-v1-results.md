@@ -4,8 +4,7 @@
 | --- | --- | --- |
 | report | 2026-10-21 | final |
 
-Registration: `docs/registered/prereg-v9-amendment-4.md` (exploratory, no verdict; the registered AST results in
-`docs/reports/2026-10-09-registered-core-report.md` stay the registered outcomes). Run `lodo-v1`; plan `docs/plans/lodo-plan-v1.md`.
+Registration: `docs/registered/prereg-v9-amendment-4.md` (exploratory, no verdict; the registered AST results stay the registered outcomes). Run `lodo-v1`; the plan is in git history.
 Tables: `scripts/lodo_h2_all.sh` (null gate and H2 per cell, `outputs/train/lodo-v1/h2_<cell>.{md,json}`) and
 `scripts/lodo_tables.py`. Tags: [Fact], [Interpretation].
 

@@ -33,7 +33,7 @@ from .reporting import pick_epochs
 from .methods import get_method
 
 warnings.filterwarnings("ignore")
-_VOLATILE = {"num_workers", "print_freq"}  # legacy recipe audit ignores scheduling settings
+_VOLATILE = {"num_workers", "print_freq", "progress"}  # legacy recipe audit ignores scheduling settings
 
 
 def atomic_save(value, path):
@@ -218,7 +218,7 @@ def main():
             val_rep = None
             recording_val = None
             if ready and val_loader is not None:
-                val_rep, _, val_probs, val_labels, val_devices = evaluate(val_loader, model, classifier, args)
+                val_rep, _, val_probs, *_ = evaluate(val_loader, model, classifier, args)
                 val_predictions[epoch] = val_probs.astype(np.float32)
                 if args.method == 'ce_recording_pafa':
                     from .recording_bags import evaluate_recordings, source_indices

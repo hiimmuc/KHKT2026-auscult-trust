@@ -1,5 +1,4 @@
 import numpy as np
-import pytest
 from auscult_trust.evaluation.conformal import (
     lac_scores,
     predict_sets,
@@ -9,8 +8,6 @@ from auscult_trust.evaluation.metrics import coverage, icbhi_score, patient_boot
 from auscult_trust.processing.icbhi import parse_name
 from auscult_trust.processing.splits import (
     assert_disjoint,
-    load_split,
-    save_split,
     split_patients,
 )
 
@@ -23,13 +20,9 @@ def test_parse_name():
     }
 
 
-def test_splits_disjoint_and_versioned(tmp_path):
+def test_splits_disjoint(tmp_path):
     s = split_patients([f"p{i}" for i in range(50)] * 3, seed=1)
     assert_disjoint(s)
-    h_ = save_split(s, tmp_path / "s.json")
-    assert load_split(tmp_path / "s.json")[1] == h_
-    with pytest.raises(FileExistsError):
-        save_split(s, tmp_path / "s.json")
 
 
 def _sim(n, rng, shift=0.0):
@@ -65,7 +58,7 @@ def test_bootstrap_ci_contains_estimate():
 
 def test_device_holdout_official_disjoint_and_seen_flag():
     import pandas as pd
-    from auscult_trust.processing.splits import device_holdout_official, patient_device_crosstab
+    from auscult_trust.processing.splits import device_holdout_official
 
     rows = [
         ("a1", "A", "train"),
@@ -78,8 +71,6 @@ def test_device_holdout_official_disjoint_and_seen_flag():
     df = pd.DataFrame(rows, columns=["patient", "device", "official"]).assign(
         stem=lambda d: d.index.astype(str)
     )
-    ct = patient_device_crosstab(df)
-    assert (ct.loc["c1"] > 0).all()  # c1 recorded on both devices
     r = device_holdout_official(df, "A")
     assert (
         r["n_dropped"] == 1

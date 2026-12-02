@@ -6,7 +6,7 @@
 | `SETUP.md`, `REPRODUCE.md` | Environment and data; commands per stage |
 | `ARCHITECTURE.md` | Diagrams: inference pipeline, model, SC, distillation |
 | `registered/` | Pre-registration v8, amendments 1-5, proposals v9 (registered) and v10 (current). Do not edit |
-| `plans/` | Stage plan (grid), LODO plan, target-evaluation plan, distillation plan |
+| `plans/` | Target-evaluation plan, distillation plan (grid and LODO plans are in git history) |
 | `decision-logs/` | Decisions that bind later work: dB scale, final model (23/10), distilled model (29/10) |
 | `reports/` | Tables behind `report.md`: grid, LODO, ensembles, frozen evaluation, target + distillation, replay |
 | `handoff/HANDOFF.md` | Current state and open items |

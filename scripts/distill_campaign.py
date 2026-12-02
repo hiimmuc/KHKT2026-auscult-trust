@@ -42,7 +42,7 @@ REFERENCE = ('followup-20261026', 'followup-20261026-final', 'gain6-cv66')
 
 
 def unit_dir(member, cohort, seed, kind):
-    campaign, run, cell, _ = MEMBERS[member]
+    _, run, cell, _ = MEMBERS[member]
     suffix = '' if cohort == 'official' else '+lodo_' + cohort.lower()
     return (OUTPUTS if kind == 'outputs' else CHECKPOINTS) / 'train' / run / (cell + suffix) / f'seed{seed}'
 

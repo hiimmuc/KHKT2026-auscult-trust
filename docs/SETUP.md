@@ -102,7 +102,7 @@ Each unit writes weights to `checkpoints/train/<RUN_ID>/<cell>/seed<S>/`, next t
 
 Keep the weights together with the matching `outputs/train/<RUN_ID>/<cell>/seed<S>/` directory (`train_args.json`, `sc_state.npz`, `report.json`). Inference needs both; the checkpoint path is resolved from the unit directory.
 
-**Resume after a crash or a stop.** Run the same command with the same `RUN_ID`. A unit with `last.pth` continues from the next epoch; a finished unit is skipped.
+**Resume after a crash or a stop.** Run the same command with the same `RUN_ID`. A unit with `last.pth` continues from the next epoch; a finished unit is skipped. Resume is refused with `Training inputs or environment changed; use a new RUN_ID` when the code, packages, GPU model or data differ from the first start (for example after `git pull` or on a different Colab GPU). Use a new `RUN_ID` then.
 
 ```bash
 export RUN_ID=my-run                      # the same value as the interrupted run
@@ -426,7 +426,7 @@ Open `notebooks/colab_quickstart.ipynb` in Colab (File > Upload notebook, or Dri
 
 1. Runtime > Change runtime type > GPU.
 2. Code: the notebook clones the public repo, or unzips `MyDrive/auscult-trust-delivery.zip` if it exists (see `DELIVERY.md`).
-3. Run the cells in order. The notebook checks for a GPU and stops if none is found, mounts Drive, creates a Python 3.10 environment with the same pinned lock as section 2, downloads ICBHI, checks the BEATs weights, runs the tests, trains the two-epoch smoke unit and exports its predictions from the saved checkpoint.
+3. Run the cells in order. The notebook checks for a GPU and stops if none is found, mounts Drive, creates a Python 3.10 environment with the same pinned lock as section 2, downloads ICBHI, checks the BEATs weights, runs the tests, trains the two-epoch smoke unit, exports its predictions from the saved checkpoint, trains and tests a leave-one-device-out unit (`RUN_LODO`, `LODO_DEVICE`), and classifies one sample recording with plots (audio, waveform, spectrogram, probability per cycle; `scripts/infer_sample.py`).
 4. Place the BEATs file at `MyDrive/auscult-trust-data/models/beats/BEATs_iter3_plus_AS2M.pt` before the data cell; the notebook prints the exact path if it is missing.
 
 With Drive mounted, data lives in `MyDrive/auscult-trust-data`, outputs in `MyDrive/auscult-trust-outputs` and checkpoints (including `last.pth`) in `MyDrive/auscult-trust-checkpoints`, so a session reset loses nothing. To resume an interrupted run, run the setup cells again and rerun the training cell with the same `RUN_ID`. Set `RUN_FULL = True` in the settings cell for the 100-epoch baseline (several hours on a T4).

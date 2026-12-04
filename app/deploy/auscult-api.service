@@ -1,0 +1,18 @@
+# User service for the API. Install: cp to ~/.config/systemd/user/, then systemctl --user daemon-reload && systemctl --user enable --now auscult-api
+[Unit]
+Description=AuscultTrust inference API
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%h/Workspace/Personal/KHKT-CVA-2026/auscult-trust
+EnvironmentFile=%h/Workspace/Personal/KHKT-CVA-2026/auscult-trust/app/deploy/.env
+Environment=PYTHONPATH=.
+ExecStart=/bin/sh -c 'exec .venv-train/bin/uvicorn api.main:app --host 127.0.0.1 --port "$${AT_APP_PORT:-8000}"'
+Restart=always
+RestartSec=3
+# the model loads in ~30 s; health = a /v1/health answer
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

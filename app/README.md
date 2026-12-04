@@ -118,6 +118,10 @@ PYTHONPATH=. .venv-train/bin/python scripts/stage_space.py      # writes build/s
 
 Caveats: [Assumption] free CPU Basic Spaces (2 vCPU, 16 GB) per the Hub docs, but a community thread reports Docker Spaces being restricted for unpaid accounts, so confirm your plan allows one. Free Spaces sleep when idle and need a minute or more to wake and download the weights. `stage_space.py` leaves the ICBHI demo WAVs out (dataset-terms TODO below), so Demo mode has no samples on the Space.
 
+### Survive reboot (systemd user services)
+
+`app/deploy/auscult-api.service` and `auscult-web.service` run the API (port 8000) and the static page (port 8081, from `app/web/dist-funnel`, built with `VITE_API_BASE=<funnel URL>`). Install: copy both to `~/.config/systemd/user/`, then `systemctl --user daemon-reload && systemctl --user enable --now auscult-api auscult-web` (needs `loginctl enable-linger $USER`). Funnel routes persist in `tailscaled`: `tailscale funnel --bg --set-path=/ http://127.0.0.1:8081` and `tailscale funnel --bg --set-path=/v1 http://127.0.0.1:8000/v1`. The Pages gateway target is the secret `API_UPSTREAM` (`wrangler pages secret put API_UPSTREAM --project-name auscult-trust`), then redeploy.
+
 ### Troubleshooting
 
 | Symptom | Cause and fix |
